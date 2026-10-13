@@ -1,0 +1,16 @@
+<h3>Tâches</h3>
+
+@for (task of tasks(); track task.id) {
+  <div
+    class="font-semibold"
+    [class.task-pending]="task.status === 'En attente'"
+    [class.task-progress]="task.status === 'En cours'"
+    [class.task-completed]="task.status === 'Terminé'"
+  >
+    <h4>{{ task.title }}</h4>
+
+    <p>Priorité : {{ task.priority }}</p>
+
+    <p>Statut : {{ task.status }}</p>
+  </div>
+}

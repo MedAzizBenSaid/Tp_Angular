@@ -1,0 +1,25 @@
+<div class="inline-flex rounded-lg bg-gray-100 p-1">
+  <button
+    type="button"
+    (click)="selectView('task')"
+    class="rounded-md px-4 py-2 text-sm font-medium transition-colors"
+    [class.bg-white]="activeView() === 'task'"
+    [class.text-blue-700]="activeView() === 'task'"
+    [class.shadow-sm]="activeView() === 'task'"
+    [class.text-gray-600]="activeView() !== 'task'"
+  >
+    Par tâche
+  </button>
+
+  <button
+    type="button"
+    (click)="selectView('user')"
+    class="rounded-md px-4 py-2 text-sm font-medium transition-colors"
+    [class.bg-white]="activeView() === 'user'"
+    [class.text-blue-700]="activeView() === 'user'"
+    [class.shadow-sm]="activeView() === 'user'"
+    [class.text-gray-600]="activeView() !== 'user'"
+  >
+    Par user
+  </button>
+</div>

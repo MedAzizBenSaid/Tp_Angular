@@ -1,0 +1,27 @@
+<div class="max-w-4xl mx-auto px-4 py-6">
+
+  <h1 class="text-3xl font-bold mb-6">
+    Liste des projets
+  </h1>
+<input
+  type="text"
+  placeholder="Rechercher un projet..."
+  [ngModel]="searchTerm()"
+  (ngModelChange)="searchTerm.set($event)"
+  
+  class="w-full border border-gray-300 rounded-lg px-4 py-2 mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+<div class="space-y-4">
+@for (project of filteredProjects(); track project.id) {
+  <app-project-card
+    [project]="project"
+    (projectSelected)="onProjectSelected($event)">
+  </app-project-card>
+}
+</div>
+
+@if (selectedProject) {
+  <h2>Projet sélectionné :</h2>
+  <p>{{ selectedProject.name }}</p>
+}
+</div>

@@ -1,0 +1,52 @@
+
+<section class="space-y-6 p-6">
+
+  <div>
+    <h2 class="text-2xl font-bold text-gray-800">
+      Gestion des utilisateurs
+    </h2>
+
+    <p class="mt-1 text-gray-500">
+      Consultez les membres de votre équipe et leurs tâches.
+    </p>
+  </div>
+
+  <input
+    type="text"
+    [(ngModel)]="searchTerm"
+    placeholder="Rechercher par nom, email ou rôle..."
+    class="w-full rounded-lg border border-gray-300 px-4 py-3
+           outline-none focus:border-blue-500 focus:ring-2
+           focus:ring-blue-200"
+  />
+
+  <p class="text-sm text-gray-500">
+    {{ filteredUsers.length }} utilisateur(s) trouvé(s)
+  </p>
+
+  @if (filteredUsers.length > 0) {
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      @for (user of filteredUsers; track user.id) {
+        <app-user-card
+          [user]="user"
+          [projects]="projects"
+        />
+      }
+    </div>
+  } @else {
+    <div class="rounded-lg bg-gray-50 p-6 text-center">
+      <p class="text-gray-700">
+        Aucun utilisateur ne correspond à votre recherche.
+      </p>
+
+      <button
+        type="button"
+        (click)="searchTerm = ''"
+        class="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-white"
+      >
+        Réinitialiser la recherche
+      </button>
+    </div>
+  }
+
+</section>
