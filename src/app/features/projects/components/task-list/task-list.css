@@ -18,3 +18,14 @@
   padding: 10px;
   margin: 10px 0;
 }
+
+.task-pending.bg-red-50,
+.task-progress.bg-red-50 {
+  background-color: #fef2f2;
+}
+
+.task-pending.border-red-500,
+.task-progress.border-red-500 {
+  border-color: #ef4444;
+  border-left-color: #ef4444;
+}

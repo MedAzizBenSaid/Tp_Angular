@@ -35,6 +35,6 @@ export const USERS: User[] =[
         name: 'Ben Said Mohamed Aziz',
         email: 'Bensaidmohamedaziz1@gmail.com',
         role: 'Chef de projet',
-        active: true
+        active: false
     }
 ];

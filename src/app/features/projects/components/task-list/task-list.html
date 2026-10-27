@@ -2,15 +2,50 @@
 
 @for (task of tasks(); track task.id) {
   <div
-    class="font-semibold"
-    [class.task-pending]="task.status === 'En attente'"
-    [class.task-progress]="task.status === 'En cours'"
-    [class.task-completed]="task.status === 'Terminé'"
+    class="font-semibold rounded-md"
+    [ngClass]="statusClasses(task.status)"
+    [ngStyle]="{ opacity: task.status === 'Terminé' ? '0.75' : '1' }"
+    appHighlight
+    [dueDate]="task.dueDate"
+    [done]="task.status === 'Terminé'"
+    appOverdue
   >
     <h4>{{ task.title }}</h4>
 
-    <p>Priorité : {{ task.priority }}</p>
-
+    <p>
+      Priorité :
+      @switch (task.priority) {
+        @case ('Haute') {
+          ▲ Haute
+        }
+        @case ('Moyenne') {
+          ● Moyenne
+        }
+        @default {
+          ▼ Basse
+        }
+      }
+    </p>
     <p>Statut : {{ task.status }}</p>
+
+    <p>
+      Échéance :
+      @if (task.dueDate; as dueDate) {
+        {{ dueDate | date:'dd/MM/yyyy' }} —
+        @if (task.status === 'Terminé') {
+          Terminée
+        } @else {
+          {{ dueDate | deadline }}
+        }
+      } @else {
+        <span>Aucune échéance</span>
+      }
+    </p>
+
+    @if (task.description) {
+      <p [appTooltip]="task.description">
+        Description : {{ task.description | truncate:40 }}
+      </p>
+    }
   </div>
 }

@@ -1,19 +1,37 @@
 
 import { Component, computed, input } from '@angular/core';
+import { LowerCasePipe, NgClass, NgStyle, TitleCasePipe } from '@angular/common';
 
-import { User } from '../../../projects/models/user.model';
+import { User, UserRole } from '../../../projects/models/user.model';
 import { Project } from '../../../projects/models/project.model';
 import { UserProjectGroup } from '../user-project-group/user-project-group';
+import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
+import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
 
 @Component({
   selector: 'app-user-card',
   standalone: true,
-  imports: [UserProjectGroup],
+  imports: [
+    UserProjectGroup,
+    HighlightDirective,
+    TitleCasePipe,
+    NgClass,
+    NgStyle,
+    LowerCasePipe,
+    InitialsPipe,
+  ],
   templateUrl: './user-card.html'
 })
 export class UserCard {
   user = input.required<User>();
   projects = input.required<Project[]>();
+
+  roleColors: Record<UserRole, string> = {
+    'Développeur': '#2563eb',
+    'Designer': '#9333ea',
+    'Chef de projet': '#4f46e5',
+    'Testeur': '#0d9488',
+  };
 
   assignedTasks = computed(() =>
     this.projects().flatMap(project =>

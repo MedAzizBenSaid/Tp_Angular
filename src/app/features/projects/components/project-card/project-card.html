@@ -1,14 +1,64 @@
-<div class="bg-white shadow-md rounded-lg p-6 mb-4">
-   
-  <h2 class="text-xl font-bold mb-2">{{ project().name }}</h2>
+<div appHighlight class="bg-white shadow-md rounded-lg p-6 mb-4">
+  <h2 class="text-xl font-bold mb-2">
+    {{ project().name | uppercase }}
+  </h2>
 
+  <p class="text-gray-600 mb-3">
+    Date de début : {{ project().startDate | date:'dd MMMM yyyy':'':'fr-FR' }}
+  </p>
   <p class="text-gray-600 mb-3">{{ project().description }}</p>
-
+  <p class="text-gray-600 mb-3">
+    Budget : {{ project().budget | currency:'TND':'code':'1.2-2':'fr-FR' }}
+  </p>
   <p class="font-semibold mb-3">Statut : {{ project().status }}</p>
 
-  <button 
-  class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mb-4"
-  (click)="selectProject()">Sélectionner</button>
+  <p class="mb-3 font-medium">
+    @if (project().tasks.length === 0) {
+      Aucune tâche pour le moment
+    } @else if (completionRate() === 1) {
+      Projet terminé
+    } @else if (completionRate() > 0) {
+      En progression
+    } @else {
+      Pas encore démarré
+    }
+  </p>
 
-  <app-task-list [tasks]="project().tasks"></app-task-list>
+  @if (project().tasks.length > 0) {
+    <div class="mb-4 space-y-1 text-sm text-gray-700">
+      <p>
+        Taux de réalisation : {{ completionRate() | percent:'1.0-0' }}
+      </p>
+      <p>
+        Coût moyen par tâche : {{ averageTaskCost() | number:'1.0-0':'fr-FR' }}
+      </p>
+    </div>
+  }
+    <div class="w-full bg-gray-200 rounded-full h-2">
+      <div
+        class="h-2 rounded-full"
+        [ngStyle]="{
+          width: (completionRate() * 100) + '%',
+          'background-color': barColor()
+        }"
+      ></div>
+    </div>
+
+  <div class="mb-4">
+    <h3 class="font-semibold">Tâches par priorité</h3>
+    <ul class="flex flex-wrap gap-3 text-sm text-gray-600">
+      @for (priority of taskPriorityCounts() | keyvalue; track priority.key) {
+        <li>{{ priority.key }} : {{ priority.value }}</li>
+      }
+    </ul>
+  </div>
+
+  <button
+    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mb-4"
+    (click)="selectProject()"
+  >
+    Sélectionner
+  </button>
+
+  <app-task-list [tasks]="project().tasks | slice:0:3"></app-task-list>
 </div>
