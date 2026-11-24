@@ -14,5 +14,10 @@ import { FavoritesService } from './core/services/favorites.service';
 })
 export class App {
   activeView = signal<ViewMode>('task');
+  darkMode = signal(false);
   readonly favorites = inject(FavoritesService);
+
+  toggleTheme(): void {
+    this.darkMode.update((enabled) => !enabled);
+  }
 }

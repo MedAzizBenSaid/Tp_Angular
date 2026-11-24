@@ -1,17 +1,28 @@
-<main class="min-h-screen bg-gray-50 p-6">
+<main class="min-h-screen bg-gray-50 p-6 transition-colors" [class.theme-dark]="darkMode()">
   <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 class="text-3xl font-bold text-gray-900">TaskFlow</h1>
       <p class="mt-1 text-gray-500">Gestion des projets et des utilisateurs</p>
     </div>
 
-    <app-view-toggle
-      [activeView]="activeView()"
-      (viewChange)="activeView.set($event)"
-    />
-    <p class="rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
-      Favoris ({{ favorites.count() }})
-    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <app-view-toggle
+        [activeView]="activeView()"
+        (viewChange)="activeView.set($event)"
+      />
+      <p class="rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
+        Favoris ({{ favorites.count() }})
+      </p>
+      <button
+        type="button"
+        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 transition hover:bg-gray-100"
+        (click)="toggleTheme()"
+        [attr.aria-pressed]="darkMode()"
+        [attr.aria-label]="darkMode() ? 'Activer le mode clair' : 'Activer le mode sombre'"
+      >
+        {{ darkMode() ? '☀ Mode clair' : '☾ Mode sombre' }}
+      </button>
+    </div>
   </header>
 
   @if (activeView() === 'task') {
