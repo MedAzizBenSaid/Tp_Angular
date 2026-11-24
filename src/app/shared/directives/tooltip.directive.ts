@@ -1,11 +1,16 @@
 import { Directive, ElementRef, HostListener, Input, Renderer2 } from '@angular/core';
 
 @Directive({
-  selector: '[appTooltip]',
+  selector: '[appTooltip], [apptooltip]',
   standalone: true,
 })
 export class TooltipDirective {
   @Input() appTooltip = '';
+
+  @Input('apptooltip')
+  set appTooltipAlias(value: string) {
+    this.appTooltip = value;
+  }
 
   private tooltipElement: HTMLElement | null = null;
 

@@ -1,11 +1,17 @@
 import { Directive, HostBinding, Input } from '@angular/core';
 
 @Directive({
-  selector: '[appOverdue]',
+  selector: '[appOverdue], [appoverdue]',
   standalone: true,
 })
 export class OverdueDirective {
   @Input() dueDate?: string;
+
+  @Input('duedate')
+  set dueDateAlias(value: string | undefined) {
+    this.dueDate = value;
+  }
+
   @Input() done = false;
 
   @HostBinding('class.border-red-500')

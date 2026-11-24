@@ -1,0 +1,59 @@
+<article
+  class="mb-3 rounded-lg border p-4 shadow-sm transition-all"
+  [ngClass]="statusClass()"
+  [style.opacity]="task().status === 'Terminé' ? '0.8' : '1'"
+  apphighlight
+  [duedate]="task().dueDate"
+  [done]="task().status === 'Terminé'"
+  appoverdue
+>
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0 flex-1 space-y-1">
+      <h4 class="text-base font-semibold text-gray-800">{{ task().title }}</h4>
+
+      <p class="text-sm text-gray-700">
+        Priorité :
+        @switch (task().priority) {
+          @case ('Haute') { ▲ Haute }
+          @case ('Moyenne') { ● Moyenne }
+          @default { ▼ Basse }
+        }
+      </p>
+
+      <p class="text-sm text-gray-700">
+        Statut : {{ task().status }}
+      </p>
+
+      @if (showAssignee() && assigneeName()) {
+        <p class="text-sm text-gray-700">Assigné à : {{ assigneeName() }}</p>
+      } @else if (showAssignee()) {
+        <p class="text-sm text-gray-700">Assigné à : Aucun utilisateur</p>
+      }
+
+      @if (task().dueDate; as dueDate) {
+        <p class="text-sm text-gray-700">
+          Échéance : {{ dueDate | date: 'dd/MM/yyyy' }} — {{ dueDate | deadline }}
+        </p>
+      } @else {
+        <p class="text-sm text-gray-700">Aucune échéance</p>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white transition hover:bg-slate-700"
+      (click)="onStatusChange()"
+    >
+      {{ nextStatusLabel() }}
+    </button>
+  </div>
+
+  @if (task().description) {
+    <p
+      class="mt-3 text-sm text-gray-600"
+      [apptooltip]="task().description ?? ''"
+    >
+      Description : {{ task().description | truncate: 40 }}
+    </p>
+  }
+</article>

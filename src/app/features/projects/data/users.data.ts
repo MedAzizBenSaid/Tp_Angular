@@ -25,15 +25,15 @@ export const USERS: User[] =[
     },
     {
         id: 4,
-        name: 'Sana Ben Salah',
-        email: 'sana@taskflow.tn',
+        name: 'Karim Ben Salah',
+        email: 'karim@taskflow.tn',
         role: 'Testeur',
         active: true
     },
     {
         id: 5,
-        name: 'Ben Said Mohamed Aziz',
-        email: 'Bensaidmohamedaziz1@gmail.com',
+        name: 'Sarra Ben Salah',
+        email: 'sarra@taskflow.tn',
         role: 'Chef de projet',
         active: false
     }

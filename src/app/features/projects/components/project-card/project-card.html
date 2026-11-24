@@ -1,16 +1,16 @@
-<div appHighlight class="bg-white shadow-md rounded-lg p-6 mb-4">
-  <h2 class="text-xl font-bold mb-2">
+<div appHighlight class="mb-4 rounded-lg bg-white p-6 shadow-md">
+  <h2 class="mb-2 text-xl font-bold">
     {{ project().name | uppercase }}
   </h2>
 
-  <p class="text-gray-600 mb-3">
+  <p class="mb-3 text-gray-600">
     Date de début : {{ project().startDate | date:'dd MMMM yyyy':'':'fr-FR' }}
   </p>
-  <p class="text-gray-600 mb-3">{{ project().description }}</p>
-  <p class="text-gray-600 mb-3">
+  <p class="mb-3 text-gray-600">{{ project().description }}</p>
+  <p class="mb-3 text-gray-600">
     Budget : {{ project().budget | currency:'TND':'code':'1.2-2':'fr-FR' }}
   </p>
-  <p class="font-semibold mb-3">Statut : {{ project().status }}</p>
+  <p class="mb-3 font-semibold">Statut : {{ project().status }}</p>
 
   <p class="mb-3 font-medium">
     @if (project().tasks.length === 0) {
@@ -30,19 +30,23 @@
         Taux de réalisation : {{ completionRate() | percent:'1.0-0' }}
       </p>
       <p>
+        Tâches terminées : {{ completedTasksCount() }} / {{ project().tasks.length }}
+      </p>
+      <p>
         Coût moyen par tâche : {{ averageTaskCost() | number:'1.0-0':'fr-FR' }}
       </p>
     </div>
   }
-    <div class="w-full bg-gray-200 rounded-full h-2">
-      <div
-        class="h-2 rounded-full"
-        [ngStyle]="{
-          width: (completionRate() * 100) + '%',
-          'background-color': barColor()
-        }"
-      ></div>
-    </div>
+
+  <div class="mb-4 h-2 w-full rounded-full bg-gray-200">
+    <div
+      class="h-2 rounded-full"
+      [ngStyle]="{
+        width: (completionRate() * 100) + '%',
+        'background-color': barColor()
+      }"
+    ></div>
+  </div>
 
   <div class="mb-4">
     <h3 class="font-semibold">Tâches par priorité</h3>
@@ -54,11 +58,25 @@
   </div>
 
   <button
-    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mb-4"
+    class="mb-4 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
     (click)="selectProject()"
   >
     Sélectionner
   </button>
 
-  <app-task-list [tasks]="project().tasks | slice:0:3"></app-task-list>
+  <button
+    type="button"
+    class="mb-4 ml-2 rounded border border-amber-300 px-3 py-2 text-amber-700 hover:bg-amber-50"
+    (click)="favorites.toggle(project().id)"
+    [attr.aria-pressed]="favorites.isFavorite(project().id)"
+    [attr.aria-label]="favorites.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  >
+    {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
+  </button>
+
+  <app-task-list
+    [tasks]="project().tasks | slice:0:3"
+    [projectId]="project().id"
+    (taskStatusChange)="onTaskStatusChange($event)"
+  />
 </div>

@@ -8,7 +8,7 @@ export class TruncatePipe implements PipeTransform {
   transform(
     value: string | null | undefined,
     limit = 50,
-    suffix = '...',
+    suffix = '…',
   ): string {
     if (!value) {
       return '';

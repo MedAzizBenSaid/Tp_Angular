@@ -1,38 +1,57 @@
 
-import { Component, input } from '@angular/core';
-import { DatePipe, NgClass, NgStyle } from '@angular/common';
-import { Task } from '../../models/task.model';
-import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
-import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
-import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
-import { OverdueDirective } from '../../../../shared/directives/overdue.directive';
-import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+
+import { UserService } from '../../../../core/services/user.service';
+import { User } from '../../models/user.model';
+import { Task, TaskStatus } from '../../models/task.model';
+import { TaskItem } from '../task-item/task-item';
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [
-    DatePipe,
-    NgClass,
-    NgStyle,
-    TruncatePipe,
-    DeadlinePipe,
-    HighlightDirective,
-    OverdueDirective,
-    TooltipDirective,
-  ],
+  imports: [TaskItem],
   templateUrl: './task-list.html',
-  styleUrl: './task-list.css'
+  styleUrl: './task-list.css',
 })
 export class TaskList {
   tasks = input.required<Task[]>();
   showAssignee = input(true);
+  projectId = input<number | null>(null);
 
-  statusClasses(status: string): Record<string, boolean> {
-    return {
-      'task-pending': status === 'En attente',
-      'task-progress': status === 'En cours',
-      'task-completed': status === 'Terminé'
-    };
+  taskStatusChange = output<{ projectId?: number; taskId: number; status: TaskStatus }>();
+
+  private readonly userService = inject(UserService);
+  users = signal<User[]>([]);
+
+  assigneeNames = computed(() => {
+    const map = new Map<number, string>();
+
+    for (const user of this.users()) {
+      map.set(user.id, user.name);
+    }
+
+    return map;
+  });
+
+  constructor() {
+    this.userService.getUsers().subscribe((users) => {
+      this.users.set(users);
+    });
+  }
+
+  getAssigneeName(task: Task): string {
+    if (task.assigneeId == null) {
+      return 'Aucun utilisateur';
+    }
+
+    return this.assigneeNames().get(task.assigneeId) ?? 'Utilisateur inconnu';
+  }
+
+  onTaskStatusChange(status: TaskStatus, taskId: number): void {
+    this.taskStatusChange.emit({
+      projectId: this.projectId() ?? undefined,
+      taskId,
+      status,
+    });
   }
 }

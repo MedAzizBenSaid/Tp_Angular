@@ -1,27 +1,51 @@
-<div class="max-w-4xl mx-auto px-4 py-6">
+<div class="mx-auto max-w-4xl px-4 py-6">
+  <h1 class="mb-6 text-3xl font-bold">Liste des projets</h1>
+  <p class="mb-4 text-xs text-gray-500">
+    ProjectService (singleton) — ID : {{ projectServiceId }}
+  </p>
 
-  <h1 class="text-3xl font-bold mb-6">
-    Liste des projets
-  </h1>
-<input
-  type="text"
-  placeholder="Rechercher un projet..."
-  [ngModel]="searchTerm()"
-  (ngModelChange)="searchTerm.set($event)"
-  
-  class="w-full border border-gray-300 rounded-lg px-4 py-2 mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500"
->
-<div class="space-y-4">
-@for (project of filteredProjects(); track project.id) {
-  <app-project-card
-    [project]="project"
-    (projectSelected)="onProjectSelected($event)">
-  </app-project-card>
-}
-</div>
+  @if (projectService.loading()) {
+    <p class="mb-4 text-sm text-blue-700" role="status">Chargement des projets…</p>
+  }
+  @if (projectService.error(); as error) {
+    <p class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+      {{ error }}
+    </p>
+  }
 
-@if (selectedProject) {
-  <h2>Projet sélectionné :</h2>
-  <p>{{ selectedProject.name }}</p>
-}
+  <input
+    type="text"
+    placeholder="Rechercher un projet..."
+    [ngModel]="searchTerm()"
+    (ngModelChange)="searchTerm.set($event)"
+    class="mb-6 w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+
+  <div class="space-y-4">
+    @for (project of filteredProjects(); track project.id) {
+      <div>
+        <app-project-card
+          [project]="project"
+          (projectSelected)="onProjectSelected($event)"
+          (projectStatusChange)="onTaskStatusChange($event)"
+        />
+        <button
+          type="button"
+          class="rounded-md border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50"
+          (click)="removeProject(project.id)"
+        >
+          Supprimer le projet
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (filteredProjects().length === 0) {
+    <p class="rounded-lg bg-gray-50 p-4 text-gray-600">Aucun projet trouvé.</p>
+  }
+
+  @if (selectedProject) {
+    <h2 class="mt-6 text-xl font-bold">Projet sélectionné :</h2>
+    <p>{{ selectedProject.name }}</p>
+  }
 </div>

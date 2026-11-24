@@ -1,7 +1,7 @@
 import { Directive, ElementRef, HostListener, Input, Renderer2 } from '@angular/core';
 
 @Directive({
-  selector: '[appHighlight]',
+  selector: '[appHighlight], [apphighlight]',
   standalone: true,
 })
 export class HighlightDirective {
@@ -12,6 +12,11 @@ export class HighlightDirective {
   @Input()
   set appHighlight(color: string | null | undefined) {
     this.hoverColor = color?.trim() || '#fef9c3';
+  }
+
+  @Input('apphighlight')
+  set appHighlightAlias(color: string | null | undefined) {
+    this.appHighlight = color;
   }
 
   constructor(

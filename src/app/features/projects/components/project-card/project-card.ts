@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import {
   CurrencyPipe,
   DecimalPipe,
@@ -10,9 +10,10 @@ import {
   NgStyle,
 } from '@angular/common';
 import { Project } from '../../models/project.model';
-import { TaskPriority } from '../../models/task.model';
+import { TaskPriority, TaskStatus } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
+import { FavoritesService } from '../../../../core/services/favorites.service';
 
 @Component({
   selector: 'app-project-card',
@@ -30,23 +31,26 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
     KeyValuePipe,
   ],
   templateUrl: './project-card.html',
-  styleUrl: './project-card.css'
+  styleUrl: './project-card.css',
 })
 export class ProjectCard {
   project = input.required<Project>();
+  readonly favorites = inject(FavoritesService);
+
+  completedTasksCount = computed(() =>
+    this.project().tasks.filter((task) => task.status === 'Terminé').length,
+  );
 
   completionRate = computed(() => {
     const tasks = this.project().tasks;
     return tasks.length === 0
       ? 0
-      : tasks.filter((task) => task.status === 'Terminé').length / tasks.length;
+      : this.completedTasksCount() / tasks.length;
   });
 
   averageTaskCost = computed(() => {
     const project = this.project();
-    return project.tasks.length === 0
-      ? 0
-      : project.budget / project.tasks.length;
+    return project.tasks.length === 0 ? 0 : project.budget / project.tasks.length;
   });
 
   taskPriorityCounts = computed<Record<TaskPriority, number>>(() => {
@@ -64,8 +68,18 @@ export class ProjectCard {
   });
 
   projectSelected = output<Project>();
+  projectStatusChange = output<{ projectId: number; taskId: number; status: TaskStatus }>();
+
   selectProject(): void {
     this.projectSelected.emit(this.project());
+  }
+
+  onTaskStatusChange(event: { projectId?: number; taskId: number; status: TaskStatus }): void {
+    this.projectStatusChange.emit({
+      projectId: event.projectId ?? this.project().id,
+      taskId: event.taskId,
+      status: event.status,
+    });
   }
 
   barColor = computed(() => {

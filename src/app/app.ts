@@ -1,8 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { ProjectList } from './features/projects/components/project-list/project-list';
 import { UserList } from './features/users/components/user-list/user-list';
 import { ViewToggle, ViewMode } from './shared/components/view-toggle/view-toggle';
+import { FavoritesService } from './core/services/favorites.service';
 
 @Component({
   selector: 'app-root',
@@ -13,4 +14,5 @@ import { ViewToggle, ViewMode } from './shared/components/view-toggle/view-toggl
 })
 export class App {
   activeView = signal<ViewMode>('task');
+  readonly favorites = inject(FavoritesService);
 }
