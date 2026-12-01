@@ -1,9 +1,10 @@
 
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { LowerCasePipe, NgClass, NgStyle, TitleCasePipe } from '@angular/common';
 
 import { User, UserRole } from '../../../projects/models/user.model';
 import { Project } from '../../../projects/models/project.model';
+import { TaskStatus } from '../../../projects/models/task.model';
 import { UserProjectGroup } from '../user-project-group/user-project-group';
 import { InitialsPipe } from '../../../../shared/pipes/initials.pipe';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
@@ -25,6 +26,7 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
 export class UserCard {
   user = input.required<User>();
   projects = input.required<Project[]>();
+  taskStatusChange = output<{ projectId: number; taskId: number; status: TaskStatus }>();
 
   roleColors: Record<UserRole, string> = {
     'Développeur': '#2563eb',

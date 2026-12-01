@@ -19,6 +19,7 @@ export class TaskList {
   projectId = input<number | null>(null);
 
   taskStatusChange = output<{ projectId?: number; taskId: number; status: TaskStatus }>();
+  taskEdit = output<Task>();
 
   private readonly userService = inject(UserService);
   users = signal<User[]>([]);

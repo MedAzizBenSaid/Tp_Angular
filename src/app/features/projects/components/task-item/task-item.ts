@@ -28,6 +28,7 @@ export class TaskItem {
   assigneeName = input<string | null>(null);
 
   taskStatusChange = output<TaskStatus>();
+  editTask = output<Task>();
 
   statusClass = computed(() => {
     switch (this.task().status) {

@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, finalize, take, tap } from 'rxjs/operators';
 
 import { Project } from '../../features/projects/models/project.model';
+import { Task, TaskStatus } from '../../features/projects/models/task.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +12,8 @@ import { Project } from '../../features/projects/models/project.model';
 export class ProjectService {
   readonly instanceId = Math.random().toString(36).slice(2, 10);
   readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly projects = signal<Project[]>([]);
   readonly error = signal<string | null>(null);
 
   private readonly projectsSubject = new BehaviorSubject<Project[]>([]);
@@ -30,11 +33,11 @@ export class ProjectService {
         .pipe(
           tap((projects) => {
             this.error.set(null);
-            this.projectsSubject.next(projects);
+            this.setProjects(projects);
           }),
           catchError((error: unknown) => {
             this.error.set(this.getErrorMessage(error));
-            this.projectsSubject.next([]);
+            this.setProjects([]);
             return of([]);
           }),
           finalize(() => this.loading.set(false)),
@@ -48,6 +51,70 @@ export class ProjectService {
 
   setProjects(projects: Project[]): void {
     this.projectsSubject.next(projects);
+    this.projects.set(projects);
+  }
+
+  saveProject(project: Project): Observable<Project> {
+    return project.id === 0 ? this.addProject(project) : this.updateProject(project.id, project);
+  }
+
+  addProject(project: Project): Observable<Project> {
+    const projectToAdd = {
+      ...project,
+      id: Math.max(0, ...this.projectsSubject.value.map((item) => item.id)) + 1,
+    };
+    return this.trackSaving(this.http.post<Project>(this.apiUrl, projectToAdd)).pipe(
+      tap((savedProject) => {
+        this.setProjects([...this.projectsSubject.value, savedProject]);
+        this.error.set(null);
+      }),
+    );
+  }
+
+  updateProject(id: number, project: Project): Observable<Project> {
+    return this.trackSaving(this.http.patch<Project>(`${this.apiUrl}/${id}`, project)).pipe(
+      tap((savedProject) => {
+        this.setProjects(this.projectsSubject.value.map((item) => item.id === id ? savedProject : item));
+        this.error.set(null);
+      }),
+    );
+  }
+
+  getProjectSnapshot(): Project[] {
+    return this.projectsSubject.value;
+  }
+
+  saveTask(projectId: number, task: Task): Observable<Project> {
+    const project = this.projectsSubject.value.find((item) => item.id === projectId);
+    if (!project) {
+      throw new Error(`Projet ${projectId} introuvable.`);
+    }
+
+    const savedTask = task.id === 0
+      ? { ...task, id: Math.max(0, ...project.tasks.map((item) => item.id)) + 1 }
+      : task;
+    const updatedProject: Project = {
+      ...project,
+      tasks: project.tasks.some((item) => item.id === savedTask.id)
+        ? project.tasks.map((item) => item.id === savedTask.id ? savedTask : item)
+        : [...project.tasks, savedTask],
+    };
+
+    return this.updateProject(projectId, updatedProject);
+  }
+
+  updateTaskStatus(projectId: number, taskId: number, status: TaskStatus): Observable<Project> {
+    const project = this.projectsSubject.value.find((item) => item.id === projectId);
+    if (!project) {
+      throw new Error(`Projet ${projectId} introuvable.`);
+    }
+
+    const updatedProject: Project = {
+      ...project,
+      tasks: project.tasks.map((task) => task.id === taskId ? { ...task, status } : task),
+    };
+
+    return this.updateProject(projectId, updatedProject);
   }
 
   removeProject(projectId: number): void {
@@ -60,5 +127,10 @@ export class ProjectService {
     return error instanceof Error
       ? `Impossible de charger les projets : ${error.message}`
       : 'Impossible de charger les projets.';
+  }
+
+  private trackSaving<T>(request: Observable<T>): Observable<T> {
+    this.saving.set(true);
+    return request.pipe(finalize(() => this.saving.set(false)));
   }
 }

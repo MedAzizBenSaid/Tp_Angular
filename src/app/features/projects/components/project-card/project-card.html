@@ -74,9 +74,29 @@
     {{ favorites.isFavorite(project().id) ? '★' : '☆' }}
   </button>
 
+  <button type="button" class="mb-4 ml-2 rounded border border-blue-300 px-3 py-2 text-blue-700 hover:bg-blue-50" (click)="projectEdit.emit(project())">
+    Modifier le projet
+  </button>
+
+  <button type="button" class="mb-4 ml-2 rounded bg-emerald-600 px-3 py-2 text-white hover:bg-emerald-700" (click)="addTask()">
+    Ajouter une tâche
+  </button>
+
+  @if (showTaskForm()) {
+    <app-task-form
+      [projectId]="project().id"
+      [task]="editingTask()"
+      [savedRevision]="taskSaveAck()?.projectId === project().id ? taskSaveAck()!.revision : 0"
+      [saving]="saving()"
+      (taskSaved)="onTaskSaved($event)"
+      (cancelled)="showTaskForm.set(false)"
+    />
+  }
+
   <app-task-list
     [tasks]="project().tasks | slice:0:3"
     [projectId]="project().id"
     (taskStatusChange)="onTaskStatusChange($event)"
+    (taskEdit)="editTask($event)"
   />
 </div>

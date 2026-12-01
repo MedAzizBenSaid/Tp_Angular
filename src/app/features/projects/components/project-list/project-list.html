@@ -12,6 +12,12 @@
       {{ error }}
     </p>
   }
+  @if (saveMessage(); as message) {
+    <p class="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800" role="status">{{ message }}</p>
+  }
+  @if (projectService.saving()) {
+    <p class="mb-4 text-sm text-blue-700" role="status">Enregistrement en cours…</p>
+  }
 
   <input
     type="text"
@@ -21,6 +27,24 @@
     class="mb-6 w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
   />
 
+  @if (!showProjectForm()) {
+    <button type="button" [disabled]="projectService.loading()" class="mb-5 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" (click)="openProjectForm()">
+      Ajouter un projet
+    </button>
+  }
+
+  @if (showProjectForm()) {
+    <div class="mb-6">
+      <app-project-form
+        [project]="editingProject()"
+        [savedRevision]="projectSaveRevision()"
+        [saving]="projectService.saving()"
+        (projectSaved)="onProjectSaved($event)"
+        (cancelled)="showProjectForm.set(false)"
+      />
+    </div>
+  }
+
   <div class="space-y-4">
     @for (project of filteredProjects(); track project.id) {
       <div>
@@ -28,6 +52,10 @@
           [project]="project"
           (projectSelected)="onProjectSelected($event)"
           (projectStatusChange)="onTaskStatusChange($event)"
+          (projectEdit)="openProjectForm($event)"
+          (taskSaved)="onTaskSaved($event)"
+          [taskSaveAck]="taskSaveAck()"
+          [saving]="projectService.saving()"
         />
         <button
           type="button"

@@ -5,6 +5,7 @@
       [showAssignee]="showAssignee()"
       [assigneeName]="getAssigneeName(task)"
       (taskStatusChange)="onTaskStatusChange($event, task.id)"
+      (editTask)="taskEdit.emit($event)"
     />
   } @empty {
     <p class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">

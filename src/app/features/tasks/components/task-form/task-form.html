@@ -1,0 +1,87 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+  <h3 class="text-lg font-bold text-gray-900">{{ isEditing ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h3>
+
+  <div>
+    <label for="task-title" class="mb-1 block text-sm font-medium text-gray-700">Titre <span class="text-red-600">*</span></label>
+    <input id="task-title" formControlName="title" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="form.controls.title.invalid && form.controls.title.touched"
+      [class.border-green-500]="form.controls.title.valid && form.controls.title.touched" />
+    @if (form.controls.title.invalid && form.controls.title.touched) {
+      <p class="mt-1 text-sm text-red-700">
+        @if (form.controls.title.errors?.['required']) { Le titre est obligatoire. }
+        @else if (form.controls.title.errors?.['minlength']) { Le titre doit contenir au moins 3 caractères. }
+        @else if (form.controls.title.errors?.['whitespace']) { Le titre ne peut pas contenir uniquement des espaces. }
+      </p>
+    }
+  </div>
+
+  <div>
+    <label for="task-description" class="mb-1 block text-sm font-medium text-gray-700">Description (facultative, 200 caractères maximum)</label>
+    <textarea id="task-description" formControlName="description" rows="3" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="form.controls.description.invalid && form.controls.description.touched"
+      [class.border-green-500]="form.controls.description.valid && form.controls.description.touched"></textarea>
+    @if (form.controls.description.invalid && form.controls.description.touched) {
+      <p class="mt-1 text-sm text-red-700">La description ne peut pas dépasser 200 caractères.</p>
+    }
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="task-priority" class="mb-1 block text-sm font-medium text-gray-700">Priorité <span class="text-red-600">*</span></label>
+      <select id="task-priority" formControlName="priority" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+        [class.border-red-500]="form.controls.priority.invalid && form.controls.priority.touched"
+        [class.border-green-500]="form.controls.priority.valid && form.controls.priority.touched">
+        <option value="" disabled>Sélectionner une priorité</option>
+        @for (priority of priorities; track priority) { <option [value]="priority">{{ priority }}</option> }
+      </select>
+      @if (form.controls.priority.invalid && form.controls.priority.touched) {
+        <p class="mt-1 text-sm text-red-700">La priorité est obligatoire.</p>
+      }
+    </div>
+    <div>
+      <label for="task-status" class="mb-1 block text-sm font-medium text-gray-700">Statut <span class="text-red-600">*</span></label>
+      <select id="task-status" formControlName="status" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+        [class.border-red-500]="form.controls.status.invalid && form.controls.status.touched"
+        [class.border-green-500]="form.controls.status.valid && form.controls.status.touched">
+        <option value="" disabled>Sélectionner un statut</option>
+        @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+      </select>
+      @if (form.controls.status.invalid && form.controls.status.touched) {
+        <p class="mt-1 text-sm text-red-700">Le statut est obligatoire.</p>
+      }
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="task-due-date" class="mb-1 block text-sm font-medium text-gray-700">Date d’échéance <span class="text-red-600">*</span></label>
+      <input id="task-due-date" type="date" formControlName="dueDate" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+        [class.border-red-500]="form.controls.dueDate.invalid && form.controls.dueDate.touched"
+        [class.border-green-500]="form.controls.dueDate.valid && form.controls.dueDate.touched" />
+      @if (form.controls.dueDate.invalid && form.controls.dueDate.touched) {
+        <p class="mt-1 text-sm text-red-700">
+          @if (form.controls.dueDate.errors?.['required']) { La date d’échéance est obligatoire. }
+          @else if (form.controls.dueDate.errors?.['pastDate']) { La date doit être aujourd’hui ou ultérieure. }
+        </p>
+      }
+    </div>
+    <div>
+      <label for="task-assignee" class="mb-1 block text-sm font-medium text-gray-700">Utilisateur assigné (facultatif)</label>
+      <select id="task-assignee" formControlName="assigneeId" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+        <option [ngValue]="null">Aucun utilisateur</option>
+        @for (user of users; track user.id) { <option [ngValue]="user.id">{{ user.name }}</option> }
+      </select>
+    </div>
+  </div>
+
+  @if (form.errors?.['completedRequiresDueDate'] && (form.touched || form.dirty)) {
+    <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700">Une tâche terminée doit avoir une date d’échéance.</p>
+  }
+
+  <div class="flex flex-wrap gap-3">
+    <button type="submit" [disabled]="form.invalid || saving()" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50">
+      {{ saving() ? 'Enregistrement…' : (isEditing ? 'Modifier la tâche' : 'Ajouter la tâche') }}
+    </button>
+    <button type="button" (click)="cancelled.emit()" class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700">Annuler</button>
+  </div>
+</form>

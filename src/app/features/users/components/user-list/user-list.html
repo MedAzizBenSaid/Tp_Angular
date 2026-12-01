@@ -50,6 +50,7 @@
         <app-user-card
           [user]="user"
           [projects]="projects"
+          (taskStatusChange)="onTaskStatusChange($event)"
         />
       }
     </div>

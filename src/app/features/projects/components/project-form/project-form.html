@@ -1,0 +1,99 @@
+<form #projectForm="ngForm" (ngSubmit)="onSubmit(projectForm)" class="space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <h2 class="text-xl font-bold text-gray-900">
+    {{ isEditing ? 'Modifier le projet' : 'Nouveau projet' }}
+  </h2>
+
+  <fieldset ngModelGroup="general" class="space-y-4">
+    <legend class="mb-2 font-semibold text-gray-800">Informations générales</legend>
+
+    <label class="block text-sm font-medium text-gray-700" for="project-name">Nom du projet <span class="text-red-600">*</span></label>
+    <input
+      id="project-name"
+      name="name"
+      [(ngModel)]="model.name"
+      #name="ngModel"
+      required
+      minlength="3"
+      class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="name.invalid && (name.touched || name.dirty)"
+      [class.border-green-500]="name.valid && (name.touched || name.dirty)"
+    />
+    @if (name.invalid && (name.touched || name.dirty)) {
+      <p class="text-sm text-red-700">
+        @if (name.errors?.['required']) { Le nom est obligatoire. }
+        @else if (name.errors?.['minlength']) { Le nom doit contenir au moins 3 caractères. }
+      </p>
+    }
+
+    <label class="block text-sm font-medium text-gray-700" for="project-description">Description <span class="text-red-600">*</span></label>
+    <textarea
+      id="project-description"
+      name="description"
+      [(ngModel)]="model.description"
+      #description="ngModel"
+      required
+      minlength="10"
+      rows="3"
+      class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="description.invalid && (description.touched || description.dirty)"
+      [class.border-green-500]="description.valid && (description.touched || description.dirty)"
+    ></textarea>
+    @if (description.invalid && (description.touched || description.dirty)) {
+      <p class="text-sm text-red-700">
+        @if (description.errors?.['required']) { La description est obligatoire. }
+        @else if (description.errors?.['minlength']) { La description doit contenir au moins 10 caractères. }
+      </p>
+    }
+
+    <label class="block text-sm font-medium text-gray-700" for="project-status">Statut <span class="text-red-600">*</span></label>
+    <select id="project-status" name="status" [(ngModel)]="model.status" required #status="ngModel"
+      class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="status.invalid && (status.touched || status.dirty)"
+      [class.border-green-500]="status.valid && (status.touched || status.dirty)">
+      <option value="" disabled>Sélectionner un statut</option>
+      @for (option of statuses; track option) { <option [ngValue]="option">{{ option }}</option> }
+    </select>
+    @if (status.invalid && (status.touched || status.dirty)) {
+      <p class="text-sm text-red-700">Le statut est obligatoire.</p>
+    }
+  </fieldset>
+  <p class="text-xs" [class.text-green-700]="projectForm.controls['general']?.valid" [class.text-red-700]="projectForm.controls['general']?.invalid">
+    Informations générales : {{ projectForm.controls['general']?.valid ? 'valides' : 'à vérifier' }}
+  </p>
+
+  <fieldset ngModelGroup="financial" class="space-y-4">
+    <legend class="mb-2 font-semibold text-gray-800">Informations financières</legend>
+
+    <label class="block text-sm font-medium text-gray-700" for="project-date">Date de début <span class="text-red-600">*</span></label>
+    <input id="project-date" name="startDate" type="date" [(ngModel)]="model.startDate" required #startDate="ngModel"
+      class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="startDate.invalid && (startDate.touched || startDate.dirty)"
+      [class.border-green-500]="startDate.valid && (startDate.touched || startDate.dirty)" />
+    @if (startDate.invalid && (startDate.touched || startDate.dirty)) {
+      <p class="text-sm text-red-700">La date de début est obligatoire.</p>
+    }
+
+    <label class="block text-sm font-medium text-gray-700" for="project-budget">Budget (TND) <span class="text-red-600">*</span></label>
+    <input id="project-budget" name="budget" type="number" [(ngModel)]="model.budget" required min="0.01" #budget="ngModel"
+      class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+      [class.border-red-500]="budget.invalid && (budget.touched || budget.dirty)"
+      [class.border-green-500]="budget.valid && (budget.touched || budget.dirty)" />
+    @if (budget.invalid && (budget.touched || budget.dirty)) {
+      <p class="text-sm text-red-700">
+        @if (budget.errors?.['required']) { Le budget est obligatoire. }
+        @else if (budget.errors?.['min']) { Le budget doit être supérieur à 0. }
+      </p>
+    }
+  </fieldset>
+  <p class="text-xs" [class.text-green-700]="projectForm.controls['financial']?.valid" [class.text-red-700]="projectForm.controls['financial']?.invalid">
+    Informations financières : {{ projectForm.controls['financial']?.valid ? 'valides' : 'à vérifier' }}
+  </p>
+
+  <div class="flex flex-wrap gap-3">
+    <button type="submit" [disabled]="projectForm.invalid || saving()"
+      class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50">
+      {{ saving() ? 'Enregistrement…' : (isEditing ? 'Modifier le projet' : 'Ajouter le projet') }}
+    </button>
+    <button type="button" (click)="cancel()" class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700">Annuler</button>
+  </div>
+</form>

@@ -7,6 +7,7 @@ import { User } from '../../../projects/models/user.model';
 import { UserService } from '../../../../core/services/user.service';
 import { Project } from '../../../projects/models/project.model';
 import { ProjectService } from '../../../../core/services/project';
+import { TaskStatus } from '../../../projects/models/task.model';
 import { UserCard } from '../user-card/user-card';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 
@@ -56,5 +57,21 @@ export class UserList implements OnInit {
       user.email.toLowerCase().includes(search) ||
       user.role.toLowerCase().includes(search)
     );
+  }
+
+  onTaskStatusChange(event: { projectId: number; taskId: number; status: TaskStatus }): void {
+    try {
+      this.projectService.updateTaskStatus(event.projectId, event.taskId, event.status).subscribe({
+        error: (error: unknown) => {
+          this.projectService.error.set(
+            error instanceof Error ? error.message : 'Impossible de modifier le statut de la tâche.',
+          );
+        },
+      });
+    } catch (error) {
+      this.projectService.error.set(
+        error instanceof Error ? error.message : 'Impossible de modifier le statut de la tâche.',
+      );
+    }
   }
 }

@@ -1,8 +1,8 @@
 {
   "projects": [
     {
-      "id": 1,
-      "name": "Refonte du site web",
+      "id": "1",
+      "name": "Refonte du site web ",
       "description": "Nouvelle identité visuelle et nouvelle navigation.",
       "status": "En cours",
       "startDate": "2026-09-01",
@@ -12,7 +12,7 @@
           "id": 1,
           "title": "Maquettes de l’accueil",
           "priority": "Haute",
-          "status": "Terminé",
+          "status": "En cours",
           "assigneeId": 1,
           "dueDate": "2026-09-10",
           "description": "Créer les maquettes haute fidélité de la page d’accueil pour validation par le client avant l’intégration."
@@ -22,8 +22,8 @@
           "title": "Intégration du header",
           "priority": "Moyenne",
           "status": "Terminé",
-          "assigneeId": 1,
-          "dueDate": "2026-09-20"
+          "dueDate": "2026-09-20",
+          "assigneeId": 1
         },
         {
           "id": 3,
@@ -50,11 +50,20 @@
           "assigneeId": 3,
           "dueDate": "2026-11-15",
           "description": "Tester l’affichage mobile et tablette."
+        },
+        {
+          "id": 6,
+          "title": "UX UI",
+          "description": "Création d'interface principale",
+          "priority": "Haute",
+          "status": "En attente",
+          "dueDate": "2026-11-27",
+          "assigneeId": "1"
         }
       ]
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Application mobile",
       "description": "Version mobile de TaskFlow.",
       "status": "En attente",
@@ -95,7 +104,7 @@
       ]
     },
     {
-      "id": 3,
+      "id": "3",
       "name": "Migration base de données",
       "description": "Passage vers un nouveau serveur.",
       "status": "En cours",
@@ -130,50 +139,60 @@
       ]
     },
     {
-      "id": 4,
+      "id": "4",
       "name": "Documentation technique",
       "description": "Guide développeur.",
       "status": "En attente",
       "startDate": "2026-09-10",
       "budget": 6000,
       "tasks": []
+    },
+    {
+      "id": "TnwRznEn0m8",
+      "name": "Déploiement d’une application 3-tiers sur Kubernetes dans un environnement DevOps/DevSecOps",
+      "description": "K8S\nJenkins \nSonarQube\nTrivy",
+      "status": "En attente",
+      "startDate": "2026-11-21",
+      "budget": 780.01,
+      "tasks": []
     }
   ],
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Amira Ben Salah",
       "email": "amira@taskflow.tn",
       "role": "Développeur",
       "active": true
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Ahmed Ben Salah",
       "email": "ahmed@taskflow.tn",
       "role": "Designer",
       "active": true
     },
     {
-      "id": 3,
+      "id": "3",
       "name": "Sami Ben Salah",
       "email": "sami@taskflow.tn",
       "role": "Chef de projet",
       "active": true
     },
     {
-      "id": 4,
+      "id": "4",
       "name": "Karim Ben Salah",
       "email": "karim@taskflow.tn",
       "role": "Testeur",
       "active": true
     },
     {
-      "id": 5,
+      "id": "5",
       "name": "Sarra Ben Salah",
       "email": "sarra@taskflow.tn",
       "role": "Chef de projet",
       "active": false
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
